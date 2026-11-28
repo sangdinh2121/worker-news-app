@@ -201,47 +201,6 @@ export function createApp(pool) {
         }
         response.json(rows[0])
     })
-    //bình luận
-    app.get('/api/articles/:id/comments', async (request, response) => {
-        const id = Number(request.params.id)
-        if (!Number.isSafeInteger(id) || id < 1) {
-            return response.status(400).json({ message: 'Article id must be a positive integer.' })
-        }
-        const [comments] = await pool.query(
-            `SELECT c.id, c.content, c.created_at AS createdAt,
-                    c.user_id AS userId, u.full_name AS authorName
-             FROM comments c
-             JOIN users u ON u.id = c.user_id
-             WHERE c.article_id = ?
-             ORDER BY c.created_at DESC, c.id DESC`,
-            [id],
-        )
-        response.json(comments)
-    })
-
-    // Chỉ người dùng đã đăng nhập
-    app.post('/api/articles/:id/comments', authenticate, async (request, response) => {
-        const id = Number(request.params.id)
-        const content = String(request.body?.content ?? '').trim()
-        if (!Number.isSafeInteger(id) || id < 1) {
-            return response.status(400).json({ message: 'Article id must be a positive integer.' })
-        }
-        if (content.length < 1 || content.length > 1000) {
-            return response.status(400).json({ message: 'Bình luận phải từ 1 đến 1000 ký tự.' })
-        }
-        try {
-            const [result] = await pool.query(
-                'INSERT INTO comments (article_id, user_id, content) VALUES (?, ?, ?)',
-                [id, request.user.id, content],
-            )
-            response.status(201).json({ id: result.insertId })
-        } catch (error) {
-            if (error.code === 'ER_NO_REFERENCED_ROW_2') {
-                return response.status(404).json({ message: 'Article not found.' })
-            }
-            throw error
-        }
-    })
 
     // Chỉ chủ của bình luận mới xóa được
     app.delete('/api/comments/:id', authenticate, async (request, response) => {
