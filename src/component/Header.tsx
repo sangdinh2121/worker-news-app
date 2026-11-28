@@ -1,5 +1,6 @@
 import {Link, useNavigate} from "react-router-dom";
 import {useState} from "react";
+import ThemeToggle from "./ThemeToggle.tsx";
 
 export default function header() {
     const [keyword, setKeyword] = useState('')
@@ -13,7 +14,7 @@ export default function header() {
     })
 
     return (
-        <header className="border-bottom bg-white">
+        <header className="border-bottom bg-body">
             <div className="container py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <div>
                     <Link to="/" className="text-decoration-none">
@@ -22,26 +23,29 @@ export default function header() {
                     <small className="text-muted">{today}</small>
                 </div>
 
-                <form
-                    className="d-flex"
-                    onSubmit={(e) => {
-                        e.preventDefault()
-                        if (keyword.trim()) {
-                            navigate(`/search?q=${encodeURIComponent(keyword.trim())}`)
-                        }
-                    }}
-                >
-                    <input
-                        type="search"
-                        className="form-control me-2"
-                        placeholder="Tìm kiếm tin tức..."
-                        value={keyword}
-                        onChange={(e) => setKeyword(e.target.value)}
-                    />
-                    <button className="btn btn-danger text-nowrap" type="submit">
-                        Tìm
-                    </button>
-                </form>
+                <div className="d-flex align-items-center gap-2">
+                    <form
+                        className="d-flex"
+                        onSubmit={(e) => {
+                            e.preventDefault()
+                            if (keyword.trim()) {
+                                navigate(`/search?q=${encodeURIComponent(keyword.trim())}`)
+                            }
+                        }}
+                    >
+                        <input
+                            type="search"
+                            className="form-control me-2"
+                            placeholder="Tìm kiếm tin tức..."
+                            value={keyword}
+                            onChange={(e) => setKeyword(e.target.value)}
+                        />
+                        <button className="btn btn-danger text-nowrap" type="submit">
+                            Tìm
+                        </button>
+                    </form>
+                    <ThemeToggle />
+                </div>
             </div>
         </header>
     )
