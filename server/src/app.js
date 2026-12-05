@@ -40,7 +40,8 @@ export function createApp(pool) {
     app.get('/api/articles', async (_request, response) => {
         const [articles] = await pool.query(
             `SELECT id, slug, title, summary, content, image, author,
-                    category_slug AS category, published_at AS publishedAt, featured
+                    category_slug AS category, published_at AS publishedAt, featured,
+                    view_count AS viewCount
              FROM articles
              ORDER BY published_at DESC, id DESC`,
         )
@@ -55,9 +56,15 @@ export function createApp(pool) {
             })
         }
 
+        await pool.query(
+            'UPDATE articles SET view_count = view_count + 1 WHERE id = ?',
+            [id],
+        )
+
         const [articles] = await pool.query(
             `SELECT id, slug, title, summary, content, image, author,
-                    category_slug AS category, published_at AS publishedAt, featured
+                    category_slug AS category, published_at AS publishedAt, featured,
+                    view_count AS viewCount
              FROM articles
              WHERE id = ?`,
             [id],

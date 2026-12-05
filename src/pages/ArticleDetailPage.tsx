@@ -50,6 +50,8 @@ export default function ArticleDetailPage() {
                     <time dateTime={article.publishedAt}>
                         {new Date(article.publishedAt).toLocaleDateString('vi-VN')}
                     </time>
+                    <span aria-hidden="true">•</span>
+                    <span>{(article.viewCount ?? 0).toLocaleString('vi-VN')} lượt xem</span>
                 </div>
                 <div className="mb-4">
                     <FavoriteButton articleId={article.id}/>

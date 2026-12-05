@@ -37,7 +37,7 @@ export default function ArticleCard({ article }: Props) {
                     <FavoriteButton articleId={article.id} />
                 </div>
                 <small className="text-muted mt-auto">
-                    {article.author} • {date}
+                    {article.author} • {date} • {(article.viewCount ?? 0).toLocaleString('vi-VN')} lượt xem
                 </small>
             </div>
         </div>

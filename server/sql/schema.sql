@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS articles (
     category_slug VARCHAR(50) NOT NULL,
     published_at DATE NOT NULL,
     featured BOOLEAN NOT NULL DEFAULT FALSE,
+    view_count BIGINT UNSIGNED NOT NULL DEFAULT 0,
     CONSTRAINT fk_articles_category
         FOREIGN KEY (category_slug) REFERENCES categories(slug),
     INDEX idx_articles_published_at (published_at)

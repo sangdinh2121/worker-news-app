@@ -11,4 +11,5 @@ export interface Article {
     publishedAt: string
     featured?: boolean
     content?: string
+    viewCount?: number
 }
