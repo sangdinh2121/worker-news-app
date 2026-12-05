@@ -23,6 +23,13 @@ interface AuthResponse {
     user: AuthUser
 }
 
+export class AuthSessionExpiredError extends Error {
+    constructor() {
+        super('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
+        this.name = 'AuthSessionExpiredError'
+    }
+}
+
 function getErrorMessage(error: unknown): string {
     if (axios.isAxiosError<{ message?: string }>(error)) {
         return error.response?.data?.message
@@ -53,6 +60,9 @@ export async function createArticleComment(
         )
         return response.data
     } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+            throw new AuthSessionExpiredError()
+        }
         throw new Error(getErrorMessage(error))
     }
 }

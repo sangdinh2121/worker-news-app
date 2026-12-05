@@ -4,6 +4,7 @@ import {
     getArticleComments,
     login,
     register,
+    AuthSessionExpiredError,
 } from '../services/commentsService'
 import type {ArticleComment, AuthUser} from '../services/commentsService'
 
@@ -21,6 +22,18 @@ function isAuthUser(value: unknown): value is AuthUser {
         'fullName' in value && typeof value.fullName === 'string'
 }
 
+function isTokenExpired(token: string): boolean {
+    try {
+        const payload = token.split('.')[1]
+        if (!payload) return true
+        const normalized = payload.replace(/-/g, '+').replace(/_/g, '/')
+        const json = JSON.parse(atob(normalized))
+        return typeof json.exp !== 'number' || json.exp * 1000 <= Date.now()
+    } catch {
+        return true
+    }
+}
+
 function readAuthSession(): {
     session: { token: string; user: AuthUser } | null
     error: string | null
@@ -35,6 +48,13 @@ function readAuthSession(): {
             'token' in value && typeof value.token === 'string' &&
             'user' in value && isAuthUser(value.user)
         ) {
+            if (isTokenExpired(value.token)) {
+                sessionStorage.removeItem(AUTH_SESSION_KEY)
+                return {
+                    session: null,
+                    error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+                }
+            }
             return {
                 session: {token: value.token, user: value.user},
                 error: null,
@@ -87,6 +107,33 @@ export default function CommentsSection({articleId}: Props) {
         }
     }, [articleId])
 
+    useEffect(() => {
+        if (!token) return
+
+        const checkSession = () => {
+            if (!isTokenExpired(token)) return
+            sessionStorage.removeItem(AUTH_SESSION_KEY)
+            setToken(null)
+            setUser(null)
+            setAuthError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
+        }
+
+        checkSession()
+        const timer = window.setInterval(checkSession, 30_000)
+        return () => window.clearInterval(timer)
+    }, [token])
+
+    function logout(message: string | null = null) {
+        try {
+            sessionStorage.removeItem(AUTH_SESSION_KEY)
+        } catch {
+            message = 'Không thể xóa phiên đăng nhập khỏi trình duyệt.'
+        }
+        setToken(null)
+        setUser(null)
+        setAuthError(message)
+    }
+
     async function handleAuthSubmit(event: { preventDefault: () => void }) {
         event.preventDefault()
         setAuthError(null)
@@ -123,7 +170,11 @@ export default function CommentsSection({articleId}: Props) {
             setComments((current) => [...current, comment])
             setContent('')
         } catch (error) {
+            if (error instanceof AuthSessionExpiredError) {
+                logout(error.message)
+            } else {
             setCommentError(error instanceof Error ? error.message : 'Không thể gửi bình luận.')
+            }
         } finally {
             setIsSubmitting(false)
         }
@@ -201,16 +252,7 @@ export default function CommentsSection({articleId}: Props) {
                         <button
                             className="btn btn-link px-0"
                             type="button"
-                            onClick={() => {
-                                try {
-                                    sessionStorage.removeItem(AUTH_SESSION_KEY)
-                                    setAuthError(null)
-                                } catch {
-                                    setAuthError('Không thể xóa phiên đăng nhập khỏi trình duyệt.')
-                                }
-                                setToken(null)
-                                setUser(null)
-                            }}
+                            onClick={() => logout()}
                         >
                             Đăng xuất
                         </button>

@@ -29,6 +29,9 @@ export default function HomePage() {
     const latest = [...articles].sort((a, b) =>
         b.publishedAt.localeCompare(a.publishedAt)
     )
+    const mostViewed = [...articles].sort((a, b) =>
+        (b.viewCount ?? 0) - (a.viewCount ?? 0)
+    ).slice(0, 6)
 
     return (
         <>
@@ -48,6 +51,11 @@ export default function HomePage() {
             <section>
                 <h3 className="border-start border-danger border-4 ps-3 mb-4">Tin mới nhất</h3>
                 <ArticleList articles={latest} />
+            </section>
+
+            <section className="mt-5">
+                <h3 className="border-start border-danger border-4 ps-3 mb-4">Tin xem nhiều</h3>
+                <ArticleList articles={mostViewed}/>
             </section>
         </>
     )

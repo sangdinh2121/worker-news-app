@@ -21,6 +21,9 @@ const pool = {
     async query(sql, values = []) {
         if (!databaseAvailable) throw new Error('Database unavailable')
         if (sql === 'SELECT 1') return [[{ 1: 1 }]]
+        if (sql.startsWith('UPDATE articles SET view_count')) {
+            return [{ affectedRows: values[0] === article.id ? 1 : 0 }]
+        }
         if (sql === 'SELECT id FROM articles WHERE id = ?') {
             return [values[0] === article.id ? [{ id: article.id }] : []]
         }

@@ -50,6 +50,11 @@ function mapArticle(value: unknown): Article {
         publishedAt: article.publishedAt,
         featured: Boolean(article.featured),
         content: typeof article.content === 'string' ? article.content : undefined,
+        viewCount: typeof article.viewCount === 'number'
+            ? article.viewCount
+            : typeof article.viewCount === 'string'
+                ? Number(article.viewCount)
+                : 0,
     }
 }
 
