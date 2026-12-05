@@ -22,7 +22,7 @@ export default function ArticleCard({ article }: Props) {
             </Link>
             <div className="card-body d-flex flex-column">
                 <Link
-                    to={`/category/${getCategoryName(article.category)}`}
+                    to={`/category/${article.category}`}
                     className="small fw-bold text-uppercase text-danger text-decoration-none"
                 >
                     {getCategoryName(article.category)}

@@ -116,3 +116,10 @@ export async function getCategories(): Promise<Category[]> {
         throw new Error(getErrorMessage(error))
     }
 }
+export async function increaseArticleView(id: number): Promise<void> {
+    try {
+        await articleClient.post(`/articles/${id}/view`)
+    } catch {
+        // lỗi đếm view không cần báo người dùng
+    }
+}

@@ -56,11 +56,6 @@ export function createApp(pool) {
             })
         }
 
-        await pool.query(
-            'UPDATE articles SET view_count = view_count + 1 WHERE id = ?',
-            [id],
-        )
-
         const [articles] = await pool.query(
             `SELECT id, slug, title, summary, content, image, author,
                     category_slug AS category, published_at AS publishedAt, featured,
@@ -75,6 +70,21 @@ export function createApp(pool) {
         }
 
         response.json(articles[0])
+    })
+
+    app.post('/api/articles/:id/view', async (request, response) => {
+        const id = Number(request.params.id)
+        if (!Number.isSafeInteger(id) || id < 1) {
+            return response.status(400).json({ message: 'Article id must be a positive integer.' })
+        }
+        const [result] = await pool.query(
+            'UPDATE articles SET view_count = view_count + 1 WHERE id = ?',
+            [id],
+        )
+        if (result.affectedRows === 0) {
+            return response.status(404).json({ message: 'Article not found.' })
+        }
+        response.status(204).end()
     })
 
     app.get('/api/articles/:id/comments', async (request, response) => {

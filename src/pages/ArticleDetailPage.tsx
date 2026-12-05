@@ -5,11 +5,25 @@ import {getCategoryName} from '../data/categories'
 import ArticleList from '../component/ArticleList'
 import FavoriteButton from '../component/FavoriteButton'
 import CommentsSection from '../component/CommentsSection'
+import {useEffect} from "react";
+import {increaseArticleView} from "../services/articleService.ts";
 
 export default function ArticleDetailPage() {
     const {id} = useParams()
     const {article, isLoading, error} = useArticle(id)
     const {articles, isLoading: relatedLoading, error: relatedError} = useArticles()
+    const articleId = article?.id
+    useEffect(() => {
+        if (!articleId) return
+        const key = `viewed-article-${articleId}`
+        try {
+            if (sessionStorage.getItem(key)) return
+            sessionStorage.setItem(key, '1')
+        } catch {
+            // sessionStorage không dùng được thì vẫn đếm
+        }
+        void increaseArticleView(articleId)
+    }, [articleId])
 
     if (isLoading) {
         return <p className="text-center text-muted" role="status">Đang tải bài viết...</p>
