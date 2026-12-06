@@ -6,78 +6,22 @@ import {
     register,
     AuthSessionExpiredError,
 } from '../services/commentsService'
-import type {ArticleComment, AuthUser} from '../services/commentsService'
+import type {ArticleComment} from '../services/commentsService'
+import {useAuth} from "../hooks/authContext.ts";
 
 interface Props {
     articleId: number
 }
 
 type AuthMode = 'login' | 'register'
-const AUTH_SESSION_KEY = 'worker-news-comment-session'
 
-function isAuthUser(value: unknown): value is AuthUser {
-    return typeof value === 'object' && value !== null &&
-        'id' in value && typeof value.id === 'number' &&
-        'username' in value && typeof value.username === 'string' &&
-        'fullName' in value && typeof value.fullName === 'string'
-}
-
-function isTokenExpired(token: string): boolean {
-    try {
-        const payload = token.split('.')[1]
-        if (!payload) return true
-        const normalized = payload.replace(/-/g, '+').replace(/_/g, '/')
-        const json = JSON.parse(atob(normalized))
-        return typeof json.exp !== 'number' || json.exp * 1000 <= Date.now()
-    } catch {
-        return true
-    }
-}
-
-function readAuthSession(): {
-    session: { token: string; user: AuthUser } | null
-    error: string | null
-} {
-    try {
-        const storedSession = sessionStorage.getItem(AUTH_SESSION_KEY)
-        if (!storedSession) return {session: null, error: null}
-
-        const value: unknown = JSON.parse(storedSession)
-        if (
-            typeof value === 'object' && value !== null &&
-            'token' in value && typeof value.token === 'string' &&
-            'user' in value && isAuthUser(value.user)
-        ) {
-            if (isTokenExpired(value.token)) {
-                sessionStorage.removeItem(AUTH_SESSION_KEY)
-                return {
-                    session: null,
-                    error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
-                }
-            }
-            return {
-                session: {token: value.token, user: value.user},
-                error: null,
-            }
-        }
-
-        sessionStorage.removeItem(AUTH_SESSION_KEY)
-        return {session: null, error: 'Phiên đăng nhập đã lưu không hợp lệ. Vui lòng đăng nhập lại.'}
-    } catch {
-        return {session: null, error: 'Không thể khôi phục phiên đăng nhập trong trình duyệt.'}
-    }
-}
 
 export default function CommentsSection({articleId}: Props) {
-    const [initialSession] = useState(readAuthSession)
     const [comments, setComments] = useState<ArticleComment[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [loadError, setLoadError] = useState<string | null>(null)
-    const [authError, setAuthError] = useState<string | null>(initialSession.error)
     const [commentError, setCommentError] = useState<string | null>(null)
     const [authMode, setAuthMode] = useState<AuthMode>('login')
-    const [user, setUser] = useState<AuthUser | null>(initialSession.session?.user ?? null)
-    const [token, setToken] = useState<string | null>(initialSession.session?.token ?? null)
     const [username, setUsername] = useState('')
     const [password, setPassword] = useState('')
     const [fullName, setFullName] = useState('')
@@ -85,6 +29,7 @@ export default function CommentsSection({articleId}: Props) {
     const [isAuthenticating, setIsAuthenticating] = useState(false)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const commentCount = comments.length
+    const {user, token, authError, setAuthError, saveSession, logout} = useAuth()
 
     useEffect(() => {
         let isActive = true
@@ -107,32 +52,6 @@ export default function CommentsSection({articleId}: Props) {
         }
     }, [articleId])
 
-    useEffect(() => {
-        if (!token) return
-
-        const checkSession = () => {
-            if (!isTokenExpired(token)) return
-            sessionStorage.removeItem(AUTH_SESSION_KEY)
-            setToken(null)
-            setUser(null)
-            setAuthError('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
-        }
-
-        checkSession()
-        const timer = window.setInterval(checkSession, 30_000)
-        return () => window.clearInterval(timer)
-    }, [token])
-
-    function logout(message: string | null = null) {
-        try {
-            sessionStorage.removeItem(AUTH_SESSION_KEY)
-        } catch {
-            message = 'Không thể xóa phiên đăng nhập khỏi trình duyệt.'
-        }
-        setToken(null)
-        setUser(null)
-        setAuthError(message)
-    }
 
     async function handleAuthSubmit(event: { preventDefault: () => void }) {
         event.preventDefault()
@@ -143,15 +62,8 @@ export default function CommentsSection({articleId}: Props) {
             const result = authMode === 'login'
                 ? await login(username, password)
                 : await register(username, password, fullName)
-            setToken(result.token)
-            setUser(result.user)
+            saveSession(result)
             setPassword('')
-            try {
-                sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(result))
-                setAuthError(null)
-            } catch {
-                setAuthError('Đăng nhập thành công nhưng không thể lưu phiên trong trình duyệt.')
-            }
         } catch (error) {
             setAuthError(error instanceof Error ? error.message : 'Không thể xác thực tài khoản.')
         } finally {

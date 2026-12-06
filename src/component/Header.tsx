@@ -1,10 +1,12 @@
 import {Link, useNavigate} from "react-router-dom";
 import {useState} from "react";
 import ThemeToggle from "./ThemeToggle.tsx";
+import {useAuth} from "../hooks/authContext.ts";
 
-export default function header() {
+export default function Header() {
     const [keyword, setKeyword] = useState('')
     const navigate = useNavigate()
+    const {user, logout} = useAuth()
 
     const today = new Date().toLocaleDateString('vi-VN', {
         weekday: 'long',
@@ -44,6 +46,13 @@ export default function header() {
                             Tìm
                         </button>
                     </form>
+                    {user && (
+                        <div className="d-flex align-items-center gap-2 small">
+                            <span>Xin chào, <strong>{user.fullName}</strong></span>
+                            <button className="btn btn-outline-secondary btn-sm" type="button"
+                                    onClick={() => logout()}>Đăng xuất</button>
+                        </div>
+                    )}
                     <ThemeToggle />
                 </div>
             </div>
