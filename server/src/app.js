@@ -104,8 +104,8 @@ export function createApp(pool) {
         }
 
         const [comments] = await pool.query(
-            `SELECT comments.id, comments.article_id AS articleId, comments.content,
-                    comments.created_at AS createdAt, users.full_name AS author
+            `SELECT comments.id, comments.article_id AS articleId, comments.user_id AS userId,
+                    comments.content, comments.created_at AS createdAt, users.full_name AS author
              FROM comments
              JOIN users ON users.id = comments.user_id
              WHERE comments.article_id = ?
@@ -145,8 +145,8 @@ export function createApp(pool) {
             [articleId, request.user.id, content],
         )
         const [comments] = await pool.query(
-            `SELECT comments.id, comments.article_id AS articleId, comments.content,
-                    comments.created_at AS createdAt, users.full_name AS author
+            `SELECT comments.id, comments.article_id AS articleId, comments.user_id AS userId,
+                    comments.content, comments.created_at AS createdAt, users.full_name AS author
              FROM comments
              JOIN users ON users.id = comments.user_id
              WHERE comments.id = ?`,

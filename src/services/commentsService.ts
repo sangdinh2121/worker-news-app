@@ -6,6 +6,7 @@ const apiClient = axios.create({
 
 export interface ArticleComment {
     id: number
+    userId: number
     articleId: number
     content: string
     createdAt: string
@@ -95,6 +96,18 @@ export async function register(
         })
         return response.data
     } catch (error) {
+        throw new Error(getErrorMessage(error))
+    }
+}
+export async function deleteArticleComment(commentId: number, token: string): Promise<void> {
+    try {
+        await apiClient.delete(`/comments/${commentId}`, {
+            headers: {Authorization: `Bearer ${token}`},
+        })
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+            throw new AuthSessionExpiredError()
+        }
         throw new Error(getErrorMessage(error))
     }
 }

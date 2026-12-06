@@ -4,7 +4,7 @@ import {
     getArticleComments,
     login,
     register,
-    AuthSessionExpiredError,
+    AuthSessionExpiredError, deleteArticleComment,
 } from '../services/commentsService'
 import type {ArticleComment} from '../services/commentsService'
 import {useAuth} from "../hooks/authContext.ts";
@@ -91,6 +91,18 @@ export default function CommentsSection({articleId}: Props) {
             setIsSubmitting(false)
         }
     }
+    async function handleDelete(commentId: number) {
+        if (!token) return
+        if (!window.confirm('Bạn có chắc muốn xóa bình luận này?')) return
+        setCommentError(null)
+        try {
+            await deleteArticleComment(commentId, token)
+            setComments((current) => current.filter((c) => c.id !== commentId))
+        } catch (error) {
+            if (error instanceof AuthSessionExpiredError) logout(error.message)
+            else setCommentError(error instanceof Error ? error.message : 'Không thể xóa bình luận.')
+        }
+    }
 
     return (
         <section className="comments-section mx-auto mt-5" aria-labelledby="comments-heading">
@@ -128,6 +140,12 @@ export default function CommentsSection({articleId}: Props) {
                                 <time className="text-muted small" dateTime={comment.createdAt}>
                                     {new Date(comment.createdAt).toLocaleString('vi-VN')}
                                 </time>
+                                {user?.id === comment.userId && (
+                                    <button className="btn btn-link btn-sm text-danger p-0" type="button"
+                                            onClick={() => handleDelete(comment.id)}>
+                                        Xóa
+                                    </button>
+                                )}
                             </div>
                             <p className="mb-0" style={{whiteSpace: 'pre-line'}}>{comment.content}</p>
                         </li>
