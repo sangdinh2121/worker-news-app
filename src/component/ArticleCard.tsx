@@ -28,7 +28,7 @@ export default function ArticleCard({ article }: Props) {
                     {getCategoryName(article.category)}
                 </Link>
                 <h5 className="card-title mt-1">
-                    <Link to={`/article/${article.id}`} className="text-dark text-decoration-none">
+                    <Link to={`/article/${article.id}`} className="text-body text-decoration-none">
                         {article.title}
                     </Link>
                 </h5>
