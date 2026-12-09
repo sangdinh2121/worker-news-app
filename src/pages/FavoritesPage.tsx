@@ -29,14 +29,14 @@ export default function FavoritesPage() {
                     <p className="text-danger text-uppercase fw-semibold small mb-1">Dành cho bạn</p>
                     <h2 className="h3 fw-bold mb-0">Tin đã lưu</h2>
                 </div>
-                <span className="badge rounded-pill text-bg-light border px-3 py-2">
+                <span className="badge rounded-pill bg-body-secondary text-body border px-3 py-2">
                     {favorites.length} bài viết
                 </span>
             </div>
             {favorites.length > 0
                 ? <ArticleList articles={favorites}/>
                 : (
-                    <div className="card border-0 bg-light text-center py-5 px-3">
+                    <div className="card border-0 bg-body-tertiary text-center py-5 px-3">
                         <div className="card-body">
                             <span className="favorites-page__icon text-danger" aria-hidden="true">♡</span>
                             <h3 className="h5 fw-bold mt-3">Chưa có tin nào được lưu</h3>

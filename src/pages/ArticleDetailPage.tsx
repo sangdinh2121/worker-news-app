@@ -59,7 +59,7 @@ export default function ArticleDetailPage() {
                 </Link>
                 <h1 className="article-detail__title fw-bold mb-3">{article.title}</h1>
                 <div className="d-flex flex-wrap align-items-center gap-2 text-muted small mb-3">
-                    <span className="fw-semibold text-dark">{article.author}</span>
+                    <span className="fw-semibold text-body">{article.author}</span>
                     <span aria-hidden="true">•</span>
                     <time dateTime={article.publishedAt}>
                         {new Date(article.publishedAt).toLocaleDateString('vi-VN')}
@@ -75,7 +75,7 @@ export default function ArticleDetailPage() {
                     alt={article.title}
                     className="article-detail__image img-fluid rounded-3 mb-4"
                 />
-                <p className="article-detail__summary lead bg-light border-start border-danger border-4 rounded-end p-3 p-md-4 mb-4">
+                <p className="article-detail__summary lead bg-body-tertiary border-start border-danger border-4 rounded-end p-3 p-md-4 mb-4">
                     {article.summary}
                 </p>
                 <div className="article-detail__content">

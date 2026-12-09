@@ -108,7 +108,7 @@ export default function CommentsSection({articleId}: Props) {
         <section className="comments-section mx-auto mt-5" aria-labelledby="comments-heading">
             <div className="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
                 <h2 id="comments-heading" className="h4 fw-bold mb-0">Bình luận</h2>
-                <span className="badge rounded-pill text-bg-light border">{commentCount}</span>
+                <span className="badge rounded-pill bg-body-secondary text-body border">{commentCount}</span>
             </div>
 
             {isLoading && (
@@ -119,7 +119,7 @@ export default function CommentsSection({articleId}: Props) {
             )}
             {loadError && <p className="alert alert-danger" role="alert">{loadError}</p>}
             {!isLoading && !loadError && comments.length === 0 && (
-                <div className="comments-section__empty rounded-3 bg-light text-center p-4 mb-4">
+                <div className="comments-section__empty rounded-3 bg-body-tertiary text-center p-4 mb-4">
                     <p className="fw-semibold mb-1">Chưa có bình luận nào</p>
                     <p className="text-muted small mb-0">Hãy là người đầu tiên chia sẻ ý kiến về bài viết này.</p>
                 </div>
@@ -127,7 +127,7 @@ export default function CommentsSection({articleId}: Props) {
             {comments.length > 0 && (
                 <ul className="list-unstyled d-flex flex-column gap-3 mb-4">
                     {comments.map((comment) => (
-                        <li key={comment.id} className="comments-section__item rounded-3 border bg-white p-3 p-md-4">
+                        <li key={comment.id} className="comments-section__item rounded-3 border bg-body p-3 p-md-4">
                             <div className="d-flex flex-wrap justify-content-between gap-2 mb-2">
                                 <div className="d-flex align-items-center gap-2">
                                     <span
@@ -154,10 +154,10 @@ export default function CommentsSection({articleId}: Props) {
             )}
 
             {user && token ? (
-                <div className="comments-section__form card border-0 bg-light">
+                <div className="comments-section__form card border-0 bg-body-tertiary">
                     <div className="card-body p-3 p-md-4">
                         <p className="text-muted small mb-3">Đang đăng nhập với tên <strong
-                            className="text-dark">{user.fullName}</strong>.</p>
+                            className="text-body">{user.fullName}</strong>.</p>
                         <form onSubmit={handleCommentSubmit}>
                             <label htmlFor="article-comment" className="form-label">Viết bình luận</label>
                             <textarea
@@ -189,7 +189,7 @@ export default function CommentsSection({articleId}: Props) {
                     </div>
                 </div>
             ) : (
-                <div className="comments-section__form card border-0 bg-light">
+                <div className="comments-section__form card border-0 bg-body-tertiary">
                     <div className="card-body p-3 p-md-4">
                         <h3 className="h5 fw-bold">{authMode === 'login' ? 'Đăng nhập để bình luận' : 'Tạo tài khoản để bình luận'}</h3>
                         <div className="btn-group mb-3" role="group" aria-label="Chọn đăng nhập hoặc đăng ký">
