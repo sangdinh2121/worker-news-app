@@ -6,7 +6,9 @@ const port = Number(process.env.PORT || 3001)
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('PORT must be an integer between 1 and 65535.')
 }
-
+if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET must be set.')
+}
 const pool = createPool()
 const server = createApp(pool).listen(port, () => {
     console.log(`Worker News API listening on http://localhost:${port}`)
