@@ -1,15 +1,36 @@
 import cors from 'cors'
 import express from 'express'
 import bcrypt from 'bcryptjs'
+import { rateLimit } from 'express-rate-limit'
+import helmet from 'helmet'
 import { authenticate, signToken } from './auth.js'
+
+const DEFAULT_PAGE_SIZE = 9
+const MAX_PAGE_SIZE = 100
+
+function parsePositiveInteger(value, defaultValue) {
+    if (value === undefined) return defaultValue
+    if (typeof value !== 'string' || !/^\d+$/.test(value)) return null
+
+    const parsed = Number(value)
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null
+}
 
 export function createApp(pool) {
     const app = express()
+    const authLimiter = rateLimit({
+        windowMs: 15 * 60 * 1000,
+        limit: 10,
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { message: 'Too many authentication attempts. Please try again later.' },
+    })
     const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
         .split(',')
         .map((origin) => origin.trim())
         .filter(Boolean)
 
+    app.use(helmet())
     app.use(cors({
         origin(origin, callback) {
             if (!origin || allowedOrigins.includes(origin)) {
@@ -37,15 +58,59 @@ export function createApp(pool) {
         response.json(categories)
     })
 
-    app.get('/api/articles', async (_request, response) => {
+    app.get('/api/articles', async (request, response) => {
+        const page = parsePositiveInteger(request.query.page, 1)
+        const limit = parsePositiveInteger(request.query.limit, DEFAULT_PAGE_SIZE)
+        const category = request.query.category
+        const search = request.query.q
+
+        if (
+            page === null ||
+            limit === null ||
+            limit > MAX_PAGE_SIZE ||
+            !Number.isSafeInteger((page - 1) * limit) ||
+            (category !== undefined &&
+                (typeof category !== 'string' || !/^[a-z0-9-]{1,50}$/.test(category))) ||
+            (search !== undefined &&
+                (typeof search !== 'string' || search.trim().length > 100))
+        ) {
+            return response.status(400).json({ message: 'Invalid article query parameters.' })
+        }
+
+        const conditions = []
+        const values = []
+        if (category) {
+            conditions.push('category_slug = ?')
+            values.push(category)
+        }
+        const query = typeof search === 'string' ? search.trim() : ''
+        if (query) {
+            conditions.push('(title LIKE ? OR summary LIKE ?)')
+            values.push(`%${query}%`, `%${query}%`)
+        }
+        const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''
+
+        const [countRows] = await pool.query(
+            `SELECT COUNT(*) AS total FROM articles ${where}`,
+            values,
+        )
         const [articles] = await pool.query(
-            `SELECT id, slug, title, summary, content, image, author,
+            `SELECT id, slug, title, summary, image, author,
                     category_slug AS category, published_at AS publishedAt, featured,
                     view_count AS viewCount
-             FROM articles
-             ORDER BY published_at DESC, id DESC`,
+             FROM articles ${where}
+             ORDER BY published_at DESC, id DESC
+             LIMIT ? OFFSET ?`,
+            [...values, limit, (page - 1) * limit],
         )
-        response.json(articles)
+        const total = Number(countRows[0].total)
+        response.json({
+            articles,
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
+        })
     })
 
     app.get('/api/articles/:id', async (request, response) => {
@@ -156,7 +221,7 @@ export function createApp(pool) {
     })
 
     //dăng ký
-    app.post('/api/auth/register', async (request, response) => {
+    app.post('/api/auth/register', authLimiter, async (request, response) => {
         const { username, password, fullName } = request.body ?? {}
         const name = String(username ?? '').trim()
         const display = String(fullName ?? '').trim()
@@ -188,7 +253,7 @@ export function createApp(pool) {
     })
 
     //đăng nhập
-    app.post('/api/auth/login', async (request, response) => {
+    app.post('/api/auth/login', authLimiter, async (request, response) => {
         const { username, password } = request.body ?? {}
         if (typeof username !== 'string' || typeof password !== 'string') {
             return response.status(400).json({ message: 'Thiếu tên đăng nhập hoặc mật khẩu.' })

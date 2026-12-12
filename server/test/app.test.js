@@ -16,6 +16,7 @@ let baseUrl
 const originalFrontendUrl = process.env.FRONTEND_URL
 const originalJwtSecret = process.env.JWT_SECRET
 const comments = []
+let articleListQuery
 
 const pool = {
     async query(sql, values = []) {
@@ -26,6 +27,13 @@ const pool = {
         }
         if (sql === 'SELECT id FROM articles WHERE id = ?') {
             return [values[0] === article.id ? [{ id: article.id }] : []]
+        }
+        if (sql.includes('COUNT(*) AS total FROM articles')) {
+            return [[{ total: 1 }]]
+        }
+        if (sql.includes('FROM articles') && sql.includes('LIMIT ? OFFSET ?')) {
+            articleListQuery = { sql, values }
+            return [[article]]
         }
         if (sql.startsWith('INSERT INTO comments')) {
             const [articleId, userId, content] = values
@@ -108,7 +116,40 @@ test('category and article endpoints return database records', async () => {
 
     const articlesResponse = await fetch(`${baseUrl}/api/articles`)
     assert.equal(articlesResponse.status, 200)
-    assert.deepEqual(await articlesResponse.json(), [article])
+    assert.deepEqual(await articlesResponse.json(), {
+        articles: [article],
+        page: 1,
+        limit: 9,
+        total: 1,
+        totalPages: 1,
+    })
+    assert.doesNotMatch(articleListQuery.sql, /\bcontent\b/i)
+})
+
+test('article listing filters and paginates on the server', async () => {
+    const response = await fetch(
+        `${baseUrl}/api/articles?category=the-thao&q=thang&page=2&limit=5`,
+    )
+    assert.equal(response.status, 200)
+    assert.deepEqual(await response.json(), {
+        articles: [article],
+        page: 2,
+        limit: 5,
+        total: 1,
+        totalPages: 1,
+    })
+    assert.match(articleListQuery.sql, /category_slug = \?/)
+    assert.match(articleListQuery.sql, /title LIKE \? OR summary LIKE \?/)
+    assert.deepEqual(articleListQuery.values, [
+        'the-thao',
+        '%thang%',
+        '%thang%',
+        5,
+        5,
+    ])
+
+    const invalidResponse = await fetch(`${baseUrl}/api/articles?page=0`)
+    assert.equal(invalidResponse.status, 400)
 })
 
 test('article detail validates ids and reports missing records', async () => {
@@ -185,4 +226,26 @@ test('unknown routes and disallowed browser origins are rejected', async () => {
         headers: { Origin: 'http://blocked.example' },
     })
     assert.equal(blockedResponse.status, 403)
+})
+
+test('security headers are set and authentication routes are rate limited', async () => {
+    const healthResponse = await fetch(`${baseUrl}/api/health`)
+    assert.equal(healthResponse.headers.get('x-content-type-options'), 'nosniff')
+
+    const loginUrl = `${baseUrl}/api/auth/login`
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+        const response = await fetch(loginUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({}),
+        })
+        assert.equal(response.status, 400)
+    }
+
+    const limitedResponse = await fetch(loginUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+    })
+    assert.equal(limitedResponse.status, 429)
 })
