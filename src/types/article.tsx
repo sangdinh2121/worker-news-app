@@ -13,3 +13,18 @@ export interface Article {
     content?: string
     viewCount?: number
 }
+
+export interface ArticleQuery {
+    page?: number
+    limit?: number
+    category?: string
+    q?: string
+}
+
+export interface ArticlePage {
+    articles: Article[]
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+}
