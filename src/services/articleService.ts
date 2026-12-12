@@ -1,6 +1,6 @@
 
 import axios from 'axios'
-import type { Article } from '../types/article'
+import type { Article, ArticlePage, ArticleQuery } from '../types/article'
 import type { Category, CategorySlug } from '../types/category'
 
 const articleClient = axios.create({
@@ -66,13 +66,29 @@ function getErrorMessage(error: unknown): string {
     return error instanceof Error ? error.message : 'Đã xảy ra lỗi khi tải dữ liệu.'
 }
 
-export async function getArticles(): Promise<Article[]> {
+export async function getArticles(options: ArticleQuery = {}): Promise<ArticlePage> {
     try {
-        const response = await articleClient.get<unknown>('/articles')
-        if (!Array.isArray(response.data)) {
+        const response = await articleClient.get<unknown>('/articles', { params: options })
+        if (typeof response.data !== 'object' || response.data === null) {
             throw new Error('API trả về danh sách bài viết không hợp lệ.')
         }
-        return response.data.map(mapArticle)
+        const data = response.data as Record<string, unknown>
+        if (
+            !Array.isArray(data.articles) ||
+            !Number.isSafeInteger(data.page) ||
+            !Number.isSafeInteger(data.limit) ||
+            !Number.isSafeInteger(data.total) ||
+            !Number.isSafeInteger(data.totalPages)
+        ) {
+            throw new Error('API trả về danh sách bài viết không hợp lệ.')
+        }
+        return {
+            articles: data.articles.map(mapArticle),
+            page: data.page as number,
+            limit: data.limit as number,
+            total: data.total as number,
+            totalPages: data.totalPages as number,
+        }
     } catch (error) {
         throw new Error(getErrorMessage(error))
     }
@@ -91,7 +107,7 @@ export async function getArticleById(id: number): Promise<Article | undefined> {
 }
 
 export async function getArticleBySlug(slug: string): Promise<Article | undefined> {
-    const articles = await getArticles()
+    const { articles } = await getArticles({ limit: 100 })
     return articles.find((article) => article.slug === slug)
 }
 

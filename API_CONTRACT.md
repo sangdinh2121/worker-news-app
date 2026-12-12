@@ -17,13 +17,16 @@ Tài liệu này là hợp đồng dữ liệu chung giữa frontend và backend
 |---|---|---|---|
 | `GET` | `/health` | `200` | Kiểm tra API và kết nối database |
 | `GET` | `/categories` | `200` | Lấy danh sách danh mục |
-| `GET` | `/articles` | `200` | Lấy danh sách bài viết mới nhất trước |
+| `GET` | `/articles` | `200` | Lấy danh sách bài viết có lọc và phân trang |
 | `GET` | `/articles/:id` | `200` | Lấy một bài viết theo ID |
 | `GET` | `/articles/:id/comments` | `200` | Lấy bình luận của bài viết |
 | `POST` | `/articles/:id/comments` | `201` | Gửi bình luận (cần JWT Bearer) |
 | `POST` | `/auth/register` | `201` | Tạo tài khoản |
 | `POST` | `/auth/login` | `200` | Đăng nhập và nhận JWT |
 | `GET` | `/auth/me` | `200` | Lấy tài khoản hiện tại (cần JWT Bearer) |
+
+`/auth/login` và `/auth/register` dùng chung giới hạn 10 yêu cầu mỗi IP trong 15 phút;
+vượt giới hạn sẽ trả về `429`.
 
 ### Bình luận
 
@@ -64,22 +67,36 @@ Tài liệu này là hợp đồng dữ liệu chung giữa frontend và backend
 
 ### Bài viết
 
-`GET /articles` trả về một mảng; `GET /articles/:id` trả về một object:
+`GET /articles` hỗ trợ các query `category`, `q`, `page` và `limit`. Mặc định
+`page=1`, `limit=9`; `limit` tối đa là 100. Tìm kiếm `q` trên tiêu đề và tóm tắt.
+Kết quả danh sách không bao gồm nội dung đầy đủ; endpoint chi tiết vẫn trả về `content`.
+
+Ví dụ `GET /articles?category=the-thao&q=đội&page=1&limit=9`:
 
 ```json
 {
-  "id": 2,
-  "slug": "doi-tuyen-thang-dam",
-  "title": "Đội tuyển thắng đậm trận mở màn",
-  "summary": "Chiến thắng 3-0 trên sân nhà giúp đội tuyển dẫn đầu bảng.",
-  "content": null,
-  "image": "/images/bg2.jpg",
-  "author": "Trần Thị B",
-  "category": "the-thao",
-  "published_at": "2026-10-31T00:00:00.000Z",
-  "featured": 1
+  "articles": [
+    {
+      "id": 2,
+      "slug": "doi-tuyen-thang-dam",
+      "title": "Đội tuyển thắng đậm trận mở màn",
+      "summary": "Chiến thắng 3-0 trên sân nhà giúp đội tuyển dẫn đầu bảng.",
+      "image": "/images/bg2.jpg",
+      "author": "Trần Thị B",
+      "category": "the-thao",
+      "publishedAt": "2026-10-31T00:00:00.000Z",
+      "featured": 1,
+      "viewCount": 2140
+    }
+  ],
+  "page": 1,
+  "limit": 9,
+  "total": 1,
+  "totalPages": 1
 }
 ```
+
+`GET /articles/:id` trả về một bài viết gồm cả trường `content`.
 
 | Trường | Kiểu | Quy tắc |
 |---|---|---|
@@ -111,6 +128,7 @@ Lỗi có cấu trúc:
 | `404` | Không tìm thấy bài viết hoặc đường dẫn API |
 | `401` | Thiếu/sai JWT hoặc tài khoản không tồn tại |
 | `409` | Tên đăng nhập đã tồn tại |
+| `429` | Vượt giới hạn yêu cầu đăng nhập/đăng ký |
 | `500` | Lỗi xử lý request hoặc truy vấn database |
 | `503` | API hoạt động nhưng không kết nối được database (`/health`) |
 
