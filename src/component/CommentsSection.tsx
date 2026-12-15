@@ -2,34 +2,24 @@ import {useEffect, useState} from 'react'
 import {
     createArticleComment,
     getArticleComments,
-    login,
-    register,
     AuthSessionExpiredError, deleteArticleComment,
 } from '../services/commentsService'
 import type {ArticleComment} from '../services/commentsService'
 import {useAuth} from "../hooks/authContext.ts";
+import AuthForm from "./AuthForm.tsx";
 
 interface Props {
     articleId: number
 }
-
-type AuthMode = 'login' | 'register'
-
-
 export default function CommentsSection({articleId}: Props) {
     const [comments, setComments] = useState<ArticleComment[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [loadError, setLoadError] = useState<string | null>(null)
     const [commentError, setCommentError] = useState<string | null>(null)
-    const [authMode, setAuthMode] = useState<AuthMode>('login')
-    const [username, setUsername] = useState('')
-    const [password, setPassword] = useState('')
-    const [fullName, setFullName] = useState('')
     const [content, setContent] = useState('')
-    const [isAuthenticating, setIsAuthenticating] = useState(false)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const commentCount = comments.length
-    const {user, token, authError, setAuthError, saveSession, logout} = useAuth()
+    const {user, token, logout} = useAuth()
 
     useEffect(() => {
         let isActive = true
@@ -51,26 +41,6 @@ export default function CommentsSection({articleId}: Props) {
             isActive = false
         }
     }, [articleId])
-
-
-    async function handleAuthSubmit(event: { preventDefault: () => void }) {
-        event.preventDefault()
-        setAuthError(null)
-        setIsAuthenticating(true)
-
-        try {
-            const result = authMode === 'login'
-                ? await login(username, password)
-                : await register(username, password, fullName)
-            saveSession(result)
-            setPassword('')
-        } catch (error) {
-            setAuthError(error instanceof Error ? error.message : 'Không thể xác thực tài khoản.')
-        } finally {
-            setIsAuthenticating(false)
-        }
-    }
-
     async function handleCommentSubmit(event: { preventDefault: () => void }) {
         event.preventDefault()
         if (!token) return
@@ -191,75 +161,8 @@ export default function CommentsSection({articleId}: Props) {
             ) : (
                 <div className="comments-section__form card border-0 bg-body-tertiary">
                     <div className="card-body p-3 p-md-4">
-                        <h3 className="h5 fw-bold">{authMode === 'login' ? 'Đăng nhập để bình luận' : 'Tạo tài khoản để bình luận'}</h3>
-                        <div className="btn-group mb-3" role="group" aria-label="Chọn đăng nhập hoặc đăng ký">
-                            <button
-                                type="button"
-                                className={`btn ${authMode === 'login' ? 'btn-danger' : 'btn-outline-danger'}`}
-                                onClick={() => {
-                                    setAuthMode('login')
-                                    setAuthError(null)
-                                }}
-                            >
-                                Đăng nhập
-                            </button>
-                            <button
-                                type="button"
-                                className={`btn ${authMode === 'register' ? 'btn-danger' : 'btn-outline-danger'}`}
-                                onClick={() => {
-                                    setAuthMode('register')
-                                    setAuthError(null)
-                                }}
-                            >
-                                Đăng ký
-                            </button>
-                        </div>
-                        <form onSubmit={handleAuthSubmit}>
-                            {authMode === 'register' && (
-                                <div className="mb-3">
-                                    <label htmlFor="comment-full-name" className="form-label">Họ tên</label>
-                                    <input
-                                        id="comment-full-name"
-                                        className="form-control"
-                                        autoComplete="name"
-                                        maxLength={100}
-                                        value={fullName}
-                                        onChange={(event) => setFullName(event.target.value)}
-                                        required
-                                    />
-                                </div>
-                            )}
-                            <div className="mb-3">
-                                <label htmlFor="comment-username" className="form-label">Tên đăng nhập</label>
-                                <input
-                                    id="comment-username"
-                                    className="form-control"
-                                    autoComplete="username"
-                                    minLength={3}
-                                    maxLength={30}
-                                    value={username}
-                                    onChange={(event) => setUsername(event.target.value)}
-                                    required
-                                />
-                            </div>
-                            <div className="mb-3">
-                                <label htmlFor="comment-password" className="form-label">Mật khẩu</label>
-                                <input
-                                    id="comment-password"
-                                    className="form-control"
-                                    type="password"
-                                    autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
-                                    minLength={6}
-                                    value={password}
-                                    onChange={(event) => setPassword(event.target.value)}
-                                    required
-                                />
-                            </div>
-                            <button className="btn btn-danger" type="submit" disabled={isAuthenticating}>
-                                {isAuthenticating ? 'Đang xử lý...' : authMode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản'}
-                            </button>
-                        </form>
-                        {authError && <p className="alert alert-danger mt-3 mb-0" role="alert">{authError}</p>}
+                        <h3 className="h5 fw-bold mb-3">Đăng nhập để bình luận</h3>
+                        <AuthForm />
                     </div>
                 </div>
             )}

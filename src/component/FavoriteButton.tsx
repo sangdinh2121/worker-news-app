@@ -1,6 +1,6 @@
 import {useFavorites} from '../hooks/favoritesContext'
 import {useAuth} from "../hooks/authContext.ts";
-import {Link} from "react-router-dom";
+import {Link, useLocation} from "react-router-dom";
 
 
 interface Props {
@@ -12,10 +12,11 @@ export default function FavoriteButton({articleId}: Props) {
     const {isFavorite, toggleFavorite} = useFavorites()
     const favorite = isFavorite(articleId)
     const {user} = useAuth()
+    const location = useLocation()
 
     if (!user) {
         return (
-            <Link to="/login" className="btn btn-sm btn-outline-secondary rounded-pill px-3">
+            <Link to="/login" state={{from: location.pathname}} className="btn btn-sm btn-outline-secondary rounded-pill px-3">
                 Đăng nhập để lưu
             </Link>
         )

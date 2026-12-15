@@ -53,6 +53,11 @@ export default function Header() {
                                     onClick={() => logout()}>Đăng xuất</button>
                         </div>
                     )}
+                    {user ? (
+                        <div className="d-flex align-items-center gap-2 small"> ...giữ nguyên... </div>
+                    ) : (
+                        <Link to="/login" className="btn btn-outline-danger btn-sm text-nowrap">Đăng nhập</Link>
+                    )}
                     <ThemeToggle />
                 </div>
             </div>
