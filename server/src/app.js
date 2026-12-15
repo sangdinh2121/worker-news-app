@@ -292,7 +292,7 @@ export function createApp(pool) {
         }
         const [rows] = await pool.query('SELECT user_id FROM comments WHERE id = ?', [id])
         if (rows.length === 0) {
-            return response.status(404).json({ message: 'Comment not found.' })
+            return response.status(404).json({ message: 'Không thấy bình luận.' })
         }
         if (rows[0].user_id !== request.user.id) {
             return response.status(403).json({ message: 'Bạn chỉ được xóa bình luận của mình.' })
@@ -300,7 +300,42 @@ export function createApp(pool) {
         await pool.query('DELETE FROM comments WHERE id = ?', [id])
         response.status(204).end()
     })
+    //
+    app.get('/api/favorites', authenticate, async (request, response) => {
+        const [rows] = await pool.query(
+            'SELECT article_id FROM favorites WHERE user_id = ? ORDER BY created_at DESC',
+            [request.user.id],
+        )
+        response.json(rows.map((row) => row.article_id))
+    })
 
+    app.put('/api/favorites/:id', authenticate, async (request, response) => {
+        const id = Number(request.params.id)
+        if (!Number.isSafeInteger(id) || id < 1) {
+            return response.status(400).json({ message: 'Article id must be a positive integer.' })
+        }
+        const [articles] = await pool.query('SELECT id FROM articles WHERE id = ?', [id])
+        if (articles.length === 0) {
+            return response.status(404).json({ message: 'Không thấy bài báo.' })
+        }
+        await pool.query(
+            'INSERT IGNORE INTO favorites (user_id, article_id) VALUES (?, ?)',
+            [request.user.id, id],
+        )
+        response.status(204).end()
+    })
+
+    app.delete('/api/favorites/:id', authenticate, async (request, response) => {
+        const id = Number(request.params.id)
+        if (!Number.isSafeInteger(id) || id < 1) {
+            return response.status(400).json({ message: 'Article id must be a positive integer.' })
+        }
+        await pool.query(
+            'DELETE FROM favorites WHERE user_id = ? AND article_id = ?',
+            [request.user.id, id],
+        )
+        response.status(204).end()
+    })
     app.use((request, response) => {
         response.status(404).json({ message: `Route not found: ${request.method} ${request.path}` })
     })
