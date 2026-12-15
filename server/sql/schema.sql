@@ -45,3 +45,13 @@ CREATE TABLE IF NOT EXISTS comments (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_comments_article (article_id, created_at)
     );
+CREATE TABLE IF NOT EXISTS favorites (
+    user_id INT NOT NULL,
+    article_id INT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, article_id),
+    CONSTRAINT fk_favorites_user
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_favorites_article
+    FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE
+    );
