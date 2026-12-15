@@ -8,6 +8,7 @@ import FavoritesPage from "./pages/FavoritesPage.tsx";
 import { FavoritesProvider } from "./hooks/FavoritesProvider.tsx";
 import NotFoundPage from "./pages/NotFoundPage.tsx";
 import {AuthProvider} from "./hooks/AuthProvider.tsx";
+import LoginPage from "./pages/LoginPage.tsx";
 
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
                             <Route path="/search" element={<SearchPage />} />
                             <Route path="/favorites" element={<FavoritesPage />} />
                             <Route path="*" element={<NotFoundPage />} />
+                            <Route path="/login" element={<LoginPage />} />
                         </Route>
                     </Routes>
                 </FavoritesProvider>
