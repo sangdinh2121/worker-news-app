@@ -6,7 +6,7 @@ export default function Footer() {
             <div className="container">
                 <div className="row">
                     <div className="col-md-6 mb-3">
-                        <h5 className="text-danger fw-bold">BÁO ĐIỆN TỬ</h5>
+                        <h5 className="text-danger fw-bold">BÁO LAO ĐỘNG</h5>
                     </div>
 
                     <div className="col-md-3 mb-3">

@@ -20,7 +20,7 @@ export default function Header() {
             <div className="container py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
                 <div>
                     <Link to="/" className="text-decoration-none">
-                        <h1 className="h2 fw-bold text-danger mb-0">BÁO ĐIỆN TỬ</h1>
+                        <h1 className="h2 fw-bold text-danger mb-0">BÁO LAO ĐỘNG</h1>
                     </Link>
                     <small className="text-muted">{today}</small>
                 </div>

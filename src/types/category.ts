@@ -5,6 +5,10 @@ export type CategorySlug =
     | 'cong-nghe'
     | 'the-thao'
     | 'giai-tri'
+    | 'xa-hoi'
+    | 'cong-doan'
+    | 'viec-lam'
+    | 'phap-luat'
 
 export interface Category {
     name: string
