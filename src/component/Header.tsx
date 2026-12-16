@@ -46,15 +46,12 @@ export default function Header() {
                             Tìm
                         </button>
                     </form>
-                    {user && (
+                    {user ? (
                         <div className="d-flex align-items-center gap-2 small">
                             <span>Xin chào, <strong>{user.fullName}</strong></span>
                             <button className="btn btn-outline-secondary btn-sm" type="button"
                                     onClick={() => logout()}>Đăng xuất</button>
                         </div>
-                    )}
-                    {user ? (
-                        <div className="d-flex align-items-center gap-2 small"> ...giữ nguyên... </div>
                     ) : (
                         <Link to="/login" className="btn btn-outline-danger btn-sm text-nowrap">Đăng nhập</Link>
                     )}

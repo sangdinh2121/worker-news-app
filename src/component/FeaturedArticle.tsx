@@ -8,13 +8,16 @@ interface Props {
 
 export default function FeaturedArticle({ article }: Props) {
     return (
-        <Link to={`/article/${article.id}`} className="text-decoration-none">
-            <div className="position-relative rounded overflow-hidden shadow-sm">
+        <Link to={`/article/${article.id}`} className="text-decoration-none d-block h-100">
+            <div
+                className="position-relative rounded overflow-hidden shadow-sm h-100"
+                style={{ minHeight: 420 }}
+            >
                 <img
                     src={article.image}
                     alt={article.title}
-                    className="w-100"
-                    style={{ height: 420, objectFit: 'cover' }}
+                    className="position-absolute top-0 start-0 w-100 h-100"
+                    style={{ objectFit: 'cover' }}
                 />
                 <div
                     className="position-absolute bottom-0 start-0 end-0 p-4 text-white"
