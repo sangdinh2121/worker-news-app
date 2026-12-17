@@ -1,28 +1,12 @@
 
 import axios from 'axios'
 import type { Article, ArticlePage, ArticleQuery } from '../types/article'
-import type { Category, CategorySlug } from '../types/category'
+import type { Category } from '../types/category'
 
 const articleClient = axios.create({
     baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3001/api',
 })
 
-const categorySlugs: CategorySlug[] = [
-    'thoi-su',
-    'the-gioi',
-    'kinh-doanh',
-    'cong-nghe',
-    'the-thao',
-    'giai-tri',
-    'xa-hoi',
-    'cong-doan',
-    'viec-lam',
-    'phap-luat',
-]
-
-function isCategorySlug(value: unknown): value is CategorySlug {
-    return typeof value === 'string' && categorySlugs.includes(value as CategorySlug)
-}
 
 function mapArticle(value: unknown): Article {
     if (typeof value !== 'object' || value === null) {
@@ -34,7 +18,7 @@ function mapArticle(value: unknown): Article {
         typeof article.id !== 'number' ||
         typeof article.title !== 'string' ||
         typeof article.slug !== 'string' ||
-        !isCategorySlug(article.category) ||
+        typeof article.category !== 'string' ||
         typeof article.summary !== 'string' ||
         typeof article.publishedAt !== 'string'
     ) {
@@ -127,7 +111,7 @@ export async function getCategories(): Promise<Category[]> {
                 throw new Error('API trả về danh mục không hợp lệ.')
             }
             const category = value as Record<string, unknown>
-            if (!isCategorySlug(category.slug) || typeof category.name !== 'string') {
+            if (typeof category.slug !== 'string' || typeof category.name !== 'string') {
                 throw new Error('API trả về danh mục không hợp lệ.')
             }
             return { slug: category.slug, name: category.name }

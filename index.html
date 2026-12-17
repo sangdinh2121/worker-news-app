@@ -5,20 +5,22 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Báo Lao Động</title>
+        <script>
+          (function () {
+              try {
+                  var saved = localStorage.getItem('theme');
+                  var theme = (saved === 'light' || saved === 'dark')
+                      ? saved
+                      : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                  document.documentElement.setAttribute('data-bs-theme', theme);
+              } catch (e) {}
+          })();
+        </script>
   </head>
-  <script>
-      (function () {
-          try {
-              var saved = localStorage.getItem('theme');
-              var theme = (saved === 'light' || saved === 'dark')
-                  ? saved
-                  : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-              document.documentElement.setAttribute('data-bs-theme', theme);
-          } catch (e) {}
-      })();
-  </script>
+
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
+
 </html>
